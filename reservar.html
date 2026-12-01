@@ -66,9 +66,25 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 
   <script>
+    // Pasa la fecha del enlace al widget (?date=AAAA-MM-DD), p. ej. desde los
+    // anuncios de Cap d'Any → hestiabistro.com/reservar?date=2026-12-31
+    (function () {
+      var d = new URLSearchParams(location.search).get("date");
+      if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+        var f = document.getElementById("booking141");
+        f.src = "https://booking.141agency.com/embed/hestia-bistro?date=" + d;
+      }
+    })();
+
     addEventListener("message", function (e) {
-      if (e.data && e.data.type === "booking-141-resize")
+      if (e.origin !== "https://booking.141agency.com" || !e.data) return;
+      if (e.data.type === "booking-141-resize")
         document.getElementById("booking141").style.height = e.data.height + "px";
+      // Reserva confirmada en el widget → evento para Meta (píxel de esta web)
+      if (e.data.type === "booking-141-confirmed") {
+        if (window.fbq) fbq("track", "Schedule", { num_guests: e.data.pax });
+        (window.dataLayer = window.dataLayer || []).push({ event: "reserva_confirmada", pax: e.data.pax, fecha: e.data.date });
+      }
     });
   </script>
 
