@@ -66,26 +66,30 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 
   <script>
-    // Pasa la fecha del enlace al widget (?date=AAAA-MM-DD), p. ej. desde los
-    // anuncios de Cap d'Any → hestiabistro.com/reservar?date=2026-12-31
+    // 141'Booking: pasa al widget la fecha del enlace (?date=AAAA-MM-DD, p. ej.
+    // desde los anuncios de Cap d'Any → /reservar?date=2026-12-31) y el clic del
+    // anuncio de Meta (fbclid + cookies _fbc/_fbp) para atribuir bien la reserva.
     (function () {
-      var d = new URLSearchParams(location.search).get("date");
-      if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
-        var f = document.getElementById("booking141");
-        f.src = "https://booking.141agency.com/embed/hestia-bistro?date=" + d;
-      }
+      var W = "https://booking.141agency.com", f = document.getElementById("booking141");
+      var q = new URLSearchParams(location.search), p = new URLSearchParams();
+      function ck(n) { var m = document.cookie.match("(?:^|; )" + n + "=([^;]*)"); return m ? decodeURIComponent(m[1]) : ""; }
+      var d = q.get("date");
+      if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) p.set("date", d);
+      if (q.get("fbclid")) p.set("fbclid", q.get("fbclid"));
+      if (ck("_fbc")) p.set("fbc", ck("_fbc"));
+      if (ck("_fbp")) p.set("fbp", ck("_fbp"));
+      if (p.toString()) f.src = W + "/embed/hestia-bistro?" + p;
+      addEventListener("message", function (e) {
+        if (e.origin !== W || !e.data) return;
+        if (e.data.type === "booking-141-resize") f.style.height = e.data.height + "px";
+        // Reserva confirmada → evento para Meta. El eventID (id de la reserva)
+        // evita que Meta la cuente dos veces.
+        if (e.data.type === "booking-141-confirmed") {
+          if (window.fbq) fbq("track", "Schedule", { num_guests: e.data.pax }, { eventID: e.data.eventId });
+          (window.dataLayer = window.dataLayer || []).push({ event: "reserva_confirmada", pax: e.data.pax, fecha: e.data.date });
+        }
+      });
     })();
-
-    addEventListener("message", function (e) {
-      if (e.origin !== "https://booking.141agency.com" || !e.data) return;
-      if (e.data.type === "booking-141-resize")
-        document.getElementById("booking141").style.height = e.data.height + "px";
-      // Reserva confirmada en el widget → evento para Meta (píxel de esta web)
-      if (e.data.type === "booking-141-confirmed") {
-        if (window.fbq) fbq("track", "Schedule", { num_guests: e.data.pax });
-        (window.dataLayer = window.dataLayer || []).push({ event: "reserva_confirmada", pax: e.data.pax, fecha: e.data.date });
-      }
-    });
   </script>
 
 </main>
