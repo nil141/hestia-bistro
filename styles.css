@@ -1699,7 +1699,7 @@ button{ font-family:inherit; cursor:pointer; }
   width: 100%;
   box-sizing: border-box;
 }
-.evt-fotos img{ width: 100%; aspect-ratio: 108 / 140; object-fit: cover; border-radius: 10px; }
+.evt-fotos img{ width: 100%; aspect-ratio: 108 / 140; object-fit: cover; border-radius: 0; }
 .evt-fotos--desktop{ display: none; }
 
 /* ── Peu compacte ─────────────────────────────────────── */
@@ -1803,10 +1803,8 @@ button{ font-family:inherit; cursor:pointer; }
     margin: 0 auto;
     padding: 100px 40px 120px;
   }
-  .evt-menu{ order: 2; align-items: flex-start; text-align: left; max-width: 520px; margin: 0; padding: 0; }
-  .evt-menu-group{ align-items: flex-start; }
-  .evt-menu-group p{ text-align: left; }
-  .evt-menu-title{ align-items: flex-start; }
+  /* Menú sempre centrat, també a escriptori (com al Figma) */
+  .evt-menu{ order: 2; max-width: 520px; margin: 0; padding: 0; }
 
   .evt-fotos{ display: none; }
   .evt-fotos--desktop{
@@ -1821,7 +1819,7 @@ button{ font-family:inherit; cursor:pointer; }
   }
   .evt-fotos--desktop .evt-foto-col{ display: flex; flex-direction: column; gap: 16px; }
   .evt-fotos--desktop .evt-foto-col:nth-child(2){ padding-top: 60px; }
-  .evt-fotos--desktop img{ width: 100%; aspect-ratio: 280 / 340; object-fit: cover; border-radius: 12px; }
+  .evt-fotos--desktop img{ width: 100%; aspect-ratio: 280 / 340; object-fit: cover; border-radius: 0; }
 
   .evt-foot{ padding-bottom: 40px; }
   .evt-bar{ display: none; }
