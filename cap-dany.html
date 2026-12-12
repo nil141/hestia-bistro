@@ -165,24 +165,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <script src="i18n.js?v=20260527a"></script>
 
-<!-- Embed 141'Booking — codi oficial (docs/hestia/codigo_landing_evento.html). Només canvia EVENTO. -->
+<!-- Embed 141'Booking — codi oficial (docs/hestia/codigo_landing_evento.html, main fda1eda). Només canvia el src de l'iframe (evento & lang). -->
 <script>
   (function () {
-    var W = "https://booking.141agency.com", EVENTO = "cap-dany", f = document.getElementById("booking141");
+    var W = "https://booking.141agency.com", f = document.getElementById("booking141");
     // Pasa al widget el clic del anuncio de Meta y el origen de la visita
     // (utm_* y esta página), para saber de qué campaña viene cada reserva.
-    var q = new URLSearchParams(location.search), p = new URLSearchParams();
-    function ck(n) { var m = document.cookie.match("(?:^|; )" + n + "=([^;]*)"); return m ? decodeURIComponent(m[1]) : ""; }
-    ["fbclid", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (k) { if (q.get(k)) p.set(k, q.get(k)); });
-    if (ck("_fbc")) p.set("fbc", ck("_fbc"));
-    if (ck("_fbp")) p.set("fbp", ck("_fbp"));
-    // Idioma de la pàgina (CA per defecte): el widget el rep com &lang=
-    var LANG = (function () { try { var s = localStorage.getItem("hestia-lang"); return (s === "es" || s === "ca") ? s : "ca"; } catch (e) { return "ca"; } })();
-    p.set("evento", EVENTO);
-    p.set("lang", LANG);
-    p.set("landing", location.pathname);
-    var url = W + "/embed/hestia-bistro?" + p;
-    if (f.getAttribute("src") !== url) f.src = url;
+    // Parte del src del iframe, así que evento y lang se mantienen.
+    var u = new URL(f.getAttribute("src")), q = new URLSearchParams(location.search), n = 0;
+    function ck(k) { var m = document.cookie.match("(?:^|; )" + k + "=([^;]*)"); return m ? decodeURIComponent(m[1]) : ""; }
+    ["fbclid", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (k) {
+      if (q.get(k)) { u.searchParams.set(k, q.get(k)); n++; }
+    });
+    if (ck("_fbc")) { u.searchParams.set("fbc", ck("_fbc")); n++; }
+    if (ck("_fbp")) { u.searchParams.set("fbp", ck("_fbp")); n++; }
+    if (n) { u.searchParams.set("landing", location.pathname); f.src = u.toString(); }
     addEventListener("message", function (e) {
       if (e.origin !== W || !e.data) return;
       if (e.data.type === "booking-141-resize") f.style.height = e.data.height + "px";
