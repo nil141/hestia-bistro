@@ -75,15 +75,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="evt-hero-panel">
       <p class="evt-reserva-intro" data-i18n="nd.intro">Celebra el dinar de Nadal o de Sant Esteve amb un menú de set plats per compartir. Begudes i cafè inclosos.</p>
 
+      <!-- Widget 141'Booking — codi oficial de docs/hestia/codigo_landing_evento.html (només canvia EVENTO) -->
       <div class="evt-card" id="reserva">
-        <iframe id="booking141" title="Reserva Nadal i Sant Esteve · Hestia Bistró"
-                style="display:block;width:100%;border:0;height:640px" height="640" scrolling="no"
-                loading="eager"></iframe>
-        <noscript>
-          <iframe src="https://booking.141agency.com/embed/hestia-bistro?evento=nadal&landing=nadal"
+        <div style="width:100%;max-width:640px;margin:0 auto;overflow:hidden">
+          <iframe id="booking141"
                   title="Reserva Nadal i Sant Esteve · Hestia Bistró"
-                  style="display:block;width:100%;border:0;height:640px" height="640" scrolling="no"></iframe>
-        </noscript>
+                  src="https://booking.141agency.com/embed/hestia-bistro?evento=nadal"
+                  style="display:block;width:100%;max-width:100%;border:0" height="560" scrolling="no"></iframe>
+        </div>
       </div>
 
       <div class="evt-inclou">
@@ -158,45 +157,49 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 
 <script src="i18n.js?v=20260527a"></script>
+
+<!-- Embed 141'Booking — codi oficial (docs/hestia/codigo_landing_evento.html). Només canvia EVENTO. -->
 <script>
-(function(){
-  var EVENTO = document.body.getAttribute('data-evento');
-  var BASE = 'https://booking.141agency.com/embed/hestia-bistro';
-  var frame = document.getElementById('booking141');
-
-  // Construïm l'src de l'iframe reenviant UTMs + atribució de Meta/Google al widget.
-  // El widget (141'Booking) és qui bloqueja les dates de l'esdeveniment, deixa triar
-  // 25 o 26, cobra el preu correcte i dispara la conversió de Meta (Schedule) una sola
-  // vegada. La pàgina no dispara cap píxel pròpiament: només passa els paràmetres.
-  try {
-    var src = new URLSearchParams(location.search);
-    var out = new URLSearchParams();
-    out.set('evento', EVENTO);
-    out.set('landing', EVENTO);
-    ['utm_source','utm_medium','utm_campaign','utm_content','utm_term',
-     'fbclid','fbc','fbp','gclid','msclkid','ttclid'].forEach(function(k){
-      var v = src.get(k); if (v) out.set(k, v);
+  (function () {
+    var W = "https://booking.141agency.com", EVENTO = "nadal", f = document.getElementById("booking141");
+    // Pasa al widget el clic del anuncio de Meta y el origen de la visita
+    // (utm_* y esta página), para saber de qué campaña viene cada reserva.
+    var q = new URLSearchParams(location.search), p = new URLSearchParams();
+    function ck(n) { var m = document.cookie.match("(?:^|; )" + n + "=([^;]*)"); return m ? decodeURIComponent(m[1]) : ""; }
+    ["fbclid", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (k) { if (q.get(k)) p.set(k, q.get(k)); });
+    if (ck("_fbc")) p.set("fbc", ck("_fbc"));
+    if (ck("_fbp")) p.set("fbp", ck("_fbp"));
+    if (p.toString()) {
+      p.set("evento", EVENTO);
+      p.set("landing", location.pathname);
+      f.src = W + "/embed/hestia-bistro?" + p;
+    }
+    addEventListener("message", function (e) {
+      if (e.origin !== W || !e.data) return;
+      if (e.data.type === "booking-141-resize") f.style.height = e.data.height + "px";
+      // Reserva confirmada → conversión para Meta, con el importe del menú
+      // (precio × personas). El eventID evita que Meta la cuente dos veces.
+      if (e.data.type === "booking-141-confirmed") {
+        if (window.fbq) fbq("track", "Schedule",
+          { num_guests: e.data.pax, value: e.data.value, currency: e.data.currency, content_name: e.data.eventoNombre },
+          { eventID: e.data.eventId });
+        (window.dataLayer = window.dataLayer || []).push({
+          event: "reserva_confirmada", pax: e.data.pax, fecha: e.data.date,
+          evento: e.data.evento, valor: e.data.value
+        });
+      }
     });
-    if (frame) frame.src = BASE + '?' + out.toString();
-  } catch (e) {
-    if (frame && !frame.src) frame.src = BASE + '?evento=' + EVENTO + '&landing=' + EVENTO;
-  }
+  })();
+</script>
 
-  // El widget ens comunica la seva alçada real per fer-lo responsive sense scroll intern.
-  addEventListener('message', function(e){
-    if (e.data && e.data.type === 'booking-141-resize' && frame)
-      frame.style.height = e.data.height + 'px';
-  });
-
-  // Scroll suau cap al bloc de reserva (barra fixa + enllaç "Reservar" del nav).
-  function scrollTo(id){
-    var t = document.getElementById(id);
-    if (t) t.scrollIntoView({ behavior:'smooth', block:'start' });
-  }
-  document.querySelectorAll('[data-scroll]').forEach(function(el){
-    el.addEventListener('click', function(ev){ ev.preventDefault(); scrollTo(el.getAttribute('data-scroll')); });
-  });
-})();
+<!-- Barra fixa inferior + nav "Reservar": scroll suau al bloc de reserva -->
+<script>
+  (function () {
+    function go(id){ var t = document.getElementById(id); if (t) t.scrollIntoView({ behavior:"smooth", block:"start" }); }
+    document.querySelectorAll("[data-scroll]").forEach(function (el) {
+      el.addEventListener("click", function (ev) { ev.preventDefault(); go(el.getAttribute("data-scroll")); });
+    });
+  })();
 </script>
 </body>
 </html>
