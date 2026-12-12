@@ -1,6 +1,17 @@
 [build]
   publish = "."
 
+# ── URLs netes per a les landings d'esdeveniment (manté la query ?utm_...) ──
+[[redirects]]
+  from = "/cap-dany"
+  to = "/cap-dany.html"
+  status = 200
+
+[[redirects]]
+  from = "/nadal"
+  to = "/nadal.html"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]
